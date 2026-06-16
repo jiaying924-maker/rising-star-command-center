@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rising Star Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1f35; --blue: #1a4f7a; --mid: #2471a3; --light-blue: #e8f4fd;
+    --gold: #c9a227; --light-gold: #fef8e7; --green: #1a7a4a; --light-green: #e8f8ef;
+    --orange: #c75b1a; --light-orange: #fef2e8; --red: #a93226; --light-red: #fcecea;
+    --purple: #6b3fa0; --light-purple: #f3eeff; --teal: #0e7a6e; --light-teal: #e6f7f5;
+    --gray: #f5f7fa; --border: #e2e8f0; --text: #1a202c; --muted: #64748b; --white: #ffffff;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08); --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #eef2f7; color: var(--text); min-height: 100vh; }
+
+  #login-screen { min-height: 100vh; background: linear-gradient(135deg, #0d1f35 0%, #1a4f7a 60%, #2471a3 100%); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-card { background: white; border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 400px; box-shadow: var(--shadow-lg); }
+  .login-logo { text-align: center; margin-bottom: 32px; }
+  .login-logo .star { font-size: 36px; margin-bottom: 8px; }
+  .login-logo h1 { font-family: 'Sora', sans-serif; font-size: 22px; color: var(--navy); }
+  .login-logo p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .role-select { margin-bottom: 20px; }
+  .role-select label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px; }
+  .role-select select, .login-card input[type=password] { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text); background: var(--gray); outline: none; transition: border-color 0.2s; }
+  .role-select select:focus, .login-card input[type=password]:focus { border-color: var(--mid); background: white; }
+  .pw-group { margin-bottom: 24px; }
+  .pw-group label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px; }
+  .login-btn { width: 100%; padding: 14px; background: var(--navy); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: background 0.2s; }
+  .login-btn:hover { background: var(--blue); }
+  .login-error { color: var(--red); font-size: 12px; margin-top: 10px; text-align: center; display: none; }
+
+  #app { display: none; }
+  .topbar { background: var(--navy); color: white; padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; }
+  .topbar-logo span { color: var(--gold); }
+  .role-badge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-lpo { background: rgba(201,162,39,0.2); color: var(--gold); border: 1px solid rgba(201,162,39,0.4); }
+  .badge-tc { background: rgba(36,113,163,0.3); color: #7fc8f8; border: 1px solid rgba(36,113,163,0.4); }
+  .badge-am { background: rgba(26,122,74,0.3); color: #6fcf97; border: 1px solid rgba(26,122,74,0.4); }
+  .badge-trainee { background: rgba(150,90,200,0.25); color: #c9a8f0; border: 1px solid rgba(150,90,200,0.4); }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .batch-label { font-size: 12px; color: #a9c4e0; }
+  .logout-btn { font-size: 12px; color: #a9c4e0; cursor: pointer; background: none; border: none; font-family: 'Inter', sans-serif; }
+  .logout-btn:hover { color: white; }
+
+  .nav-tabs { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; gap: 4px; overflow-x: auto; }
+  .nav-tab { padding: 14px 16px; font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; transition: all 0.15s; background: none; border-top: none; border-left: none; border-right: none; font-family: 'Inter', sans-serif; }
+  .nav-tab:hover { color: var(--blue); }
+  .nav-tab.active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 600; }
+
+  .main { padding: 28px; max-width: 1100px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card { background: white; border-radius: 14px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+  .card-title { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: white; border-radius: 12px; padding: 18px; box-shadow: var(--shadow); border-left: 4px solid transparent; cursor: pointer; transition: transform 0.15s; }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.blue { border-left-color: var(--mid); }
+  .stat-card.green { border-left-color: var(--green); }
+  .stat-card.gold { border-left-color: var(--gold); }
+  .stat-card.orange { border-left-color: var(--orange); }
+  .stat-card.red { border-left-color: var(--red); }
+  .stat-card.purple { border-left-color: var(--purple); }
+  .stat-num { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 700; color: var(--navy); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.15s; background: white; }
+  .check-item:hover { border-color: var(--mid); background: var(--light-blue); }
+  .check-item.done { background: var(--light-green); border-color: #a8d5b8; }
+  .check-item.locked { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+  .check-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; background: white; transition: all 0.15s; margin-top: 1px; }
+  .check-item.done .check-box { background: var(--green); border-color: var(--green); color: white; }
+  .check-content { flex: 1; }
+  .check-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .check-title-cn { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .check-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .check-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .check-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+  .tag-tc { background: var(--light-blue); color: var(--blue); }
+  .tag-am { background: var(--light-green); color: var(--green); }
+  .tag-lpo { background: var(--light-gold); color: var(--gold); }
+  .tag-all { background: #f0f0f0; color: #555; }
+  .check-date { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .check-input { margin-top: 8px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: 'Inter', sans-serif; }
+
+  .step-progress { display: flex; align-items: center; gap: 0; margin-bottom: 4px; overflow-x: auto; padding-bottom: 4px; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+  .step-dot { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .step-dot.done { background: var(--green); color: white; }
+  .step-dot.active { background: var(--navy); color: white; box-shadow: 0 0 0 4px rgba(13,31,53,0.15); }
+  .step-dot.pending { background: var(--border); color: var(--muted); }
+  .step-label { font-size: 9px; color: var(--muted); text-align: center; max-width: 56px; line-height: 1.3; }
+  .step-connector { width: 28px; height: 2px; background: var(--border); flex-shrink: 0; margin-bottom: 17px; }
+  .step-connector.done { background: var(--green); }
+
+  .trainee-table { width: 100%; border-collapse: collapse; }
+  .trainee-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 10px 14px; border-bottom: 2px solid var(--border); text-align: left; }
+  .trainee-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  .trainee-table tr:last-child td { border-bottom: none; }
+  .trainee-table tr:hover td { background: var(--gray); }
+  .status-badge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .s-submitted { background: var(--light-green); color: var(--green); }
+  .s-missing { background: var(--light-red); color: var(--red); }
+  .s-pending { background: var(--light-gold); color: var(--gold); }
+
+  .recording-week { margin-bottom: 16px; }
+  .week-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--gray); border-radius: 10px 10px 0 0; border: 1px solid var(--border); border-bottom: none; }
+  .week-title { font-weight: 600; font-size: 13px; }
+  .week-summary { font-size: 12px; color: var(--muted); }
+  .week-body { border: 1px solid var(--border); border-radius: 0 0 10px 10px; overflow: hidden; }
+
+  .wa-box { background: #e7f8e8; border: 1.5px solid #a8d5a2; border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
+  .wa-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .wa-header span { font-size: 13px; font-weight: 700; color: #1a6b2a; }
+  .wa-message { font-size: 12px; color: #1a4a20; line-height: 1.7; white-space: pre-line; background: white; padding: 12px; border-radius: 8px; border: 1px solid #c8e6c9; }
+  .wa-copy-btn { margin-top: 10px; padding: 8px 16px; background: #25d366; color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .wa-copy-btn:hover { background: #1da851; }
+
+  /* Sales tracker */
+  .sales-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .sales-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 8px 12px; border-bottom: 2px solid var(--border); text-align: left; white-space: nowrap; }
+  .sales-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .sales-table tr:last-child td { border-bottom: none; }
+  .sales-table tr:hover td { background: var(--gray); }
+  .sales-progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .sales-bar-track { flex: 1; height: 8px; background: var(--gray); border-radius: 10px; overflow: hidden; min-width: 80px; }
+  .sales-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--mid), var(--green)); transition: width 0.4s; }
+  .sales-bar-fill.warn { background: linear-gradient(90deg, var(--orange), var(--gold)); }
+  .sales-pct { font-size: 11px; color: var(--muted); min-width: 34px; }
+  .exam-pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; display: inline-block; }
+  .exam-pass { background: var(--light-green); color: var(--green); }
+  .exam-fail { background: var(--light-red); color: var(--red); }
+  .exam-pending { background: var(--gray); color: var(--muted); }
+  .exam-edit-section { border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 20px; background: var(--gray); }
+  .exam-edit-section h4 { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+  .exam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .exam-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .exam-card-name { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+  .exam-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .exam-row label { font-size: 11px; color: var(--muted); width: 68px; flex-shrink: 0; }
+  .exam-row select, .exam-row input[type=text] { flex: 1; min-width: 60px; padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 12px; font-family: 'Inter', sans-serif; background: var(--gray); }
+  .exam-save-btn { margin-top: 6px; width: 100%; padding: 7px; background: var(--navy); color: white; border: none; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .exam-save-btn:hover { background: var(--blue); }
+
+  .email-box { background: var(--light-blue); border: 1.5px solid #aed6f1; border-radius: 12px; padding: 16px 20px; margin-top: 12px; }
+  .email-header { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+  .email-input-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .email-input-row input { flex: 1; min-width: 200px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: 'Inter', sans-serif; }
+  .email-save-btn { padding: 8px 16px; background: var(--blue); color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 12px; margin-top: 4px; }
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+  .alert-warn { background: var(--light-gold); border: 1px solid #f0d060; color: #7d5a00; }
+  .alert-info { background: var(--light-blue); border: 1px solid #aed6f1; color: var(--blue); }
+  .alert-green { background: var(--light-green); border: 1px solid #a8d5b8; color: var(--green); }
+
+  .review-form { display: flex; flex-direction: column; gap: 14px; }
+  .form-row { display: flex; flex-direction: column; gap: 6px; }
+  .form-row label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .form-row select, .form-row textarea, .form-row input[type=text] { padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; font-family: 'Inter', sans-serif; color: var(--text); background: var(--gray); outline: none; }
+  .form-row select:focus, .form-row textarea:focus { border-color: var(--mid); background: white; }
+  .form-row textarea { resize: vertical; min-height: 80px; }
+  .submit-btn { padding: 12px 24px; background: var(--navy); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; width: fit-content; }
+  .submit-btn:hover { background: var(--blue); }
+
+  .review-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+  .review-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .review-trainee { font-weight: 600; font-size: 13px; }
+  .review-date { font-size: 11px; color: var(--muted); }
+  .review-notes { font-size: 12px; color: var(--text); line-height: 1.5; }
+
+  .module { border: 1.5px solid var(--border); border-radius: 14px; margin-bottom: 14px; overflow: hidden; transition: all 0.2s; }
+  .module.complete { border-color: #a8d5b8; }
+  .module-header { padding: 14px 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; cursor: pointer; }
+  .module-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; }
+  .module-num { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; color: white; width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .module-title { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; color: var(--navy); }
+  .module-title span { display: block; font-size: 10.5px; color: var(--muted); font-family: 'Inter', sans-serif; font-weight: 400; margin-top: 2px; }
+  .module-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .badge-urgent { background: var(--light-red); color: var(--red); }
+  .badge-update { background: var(--light-orange); color: var(--orange); }
+  .badge-ok { background: var(--light-green); color: var(--green); }
+  .badge-info { background: var(--light-blue); color: var(--blue); }
+  .module-toggle { font-size: 14px; color: var(--muted); flex-shrink: 0; margin-top: 4px; transition: transform 0.2s; }
+  .module.open .module-toggle { transform: rotate(180deg); }
+  .module-body { display: none; padding: 0 18px 18px; }
+  .module.open .module-body { display: block; }
+
+  .task-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .task-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--gray); transition: all 0.15s; cursor: pointer; }
+  .task-item.done { background: var(--light-green); border-color: #a8d5b8; }
+  .task-checkbox { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); background: white; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 1px; transition: all 0.15s; }
+  .task-item.done .task-checkbox { background: var(--green); border-color: var(--green); color: white; }
+  .task-text { flex: 1; font-size: 12.5px; line-height: 1.55; }
+  .task-text.done { text-decoration: line-through; color: var(--muted); }
+  .task-text span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .task-text.done span { text-decoration: none; }
+
+  .notes-area { margin-top: 12px; }
+  .notes-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .notes-input { width: 100%; min-height: 56px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: 'Inter', sans-serif; resize: vertical; color: var(--text); }
+  .notes-input:focus { outline: none; border-color: var(--mid); }
+
+  .meta-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .meta-field { flex: 1; min-width: 140px; }
+  .meta-field label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+  .meta-field input { width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: 'Inter', sans-serif; }
+  .meta-field input:focus { outline: none; border-color: var(--mid); }
+
+  .ref-toggle { font-size: 11px; color: var(--mid); cursor: pointer; margin-top: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .ref-content { display: none; margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 12px; }
+  .ref-content.open { display: block; }
+  .ref-row { display: flex; gap: 12px; padding: 6px 0; font-size: 12px; line-height: 1.6; }
+  .ref-row b { width: 60px; flex-shrink: 0; color: var(--navy); font-size: 11px; }
+  .ref-row .cn { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; }
+
+  .toolbar { display: flex; gap: 10px; padding: 0 0 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; font-family: 'Inter', sans-serif; }
+  .btn-reset { background: white; border: 1.5px solid var(--border); color: var(--muted); }
+  .btn-expand { background: var(--navy); color: white; }
+  .save-indicator { font-size: 11px; color: var(--green); display: none; align-items: center; gap: 6px; }
+  .save-indicator.show { display: flex; }
+  .data-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 18px; background: #eef8f2; border: 1px solid #b9ddc7; border-radius: 10px; }
+  .data-status { font-size: 11px; color: var(--green); line-height: 1.5; }
+  .data-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .local-note { margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: var(--light-gold); color: #765b08; font-size: 11px; line-height: 1.5; }
+  .schedule-list { display: flex; flex-direction: column; gap: 10px; }
+  .schedule-item { display: grid; grid-template-columns: 110px 1fr auto; gap: 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--border); border-left: 4px solid var(--mid); border-radius: 10px; background: white; }
+  .schedule-item.assessment { border-left-color: var(--purple); }
+  .schedule-item.past { opacity: 0.62; }
+  .schedule-date { font-size: 12px; font-weight: 700; color: var(--navy); line-height: 1.5; }
+  .schedule-time { font-size: 11px; color: var(--muted); }
+  .schedule-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.45; }
+  .schedule-trainer { margin-top: 4px; font-size: 11px; color: var(--muted); }
+  .schedule-status { min-width: 92px; text-align: right; }
+  .schedule-warning { margin-top: 4px; color: var(--orange); font-size: 10px; font-weight: 600; }
+
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .sub-tab { padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: white; color: var(--muted); font-family: 'Inter', sans-serif; }
+  .sub-tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+  .sub-panel { display: none; }
+  .sub-panel.active { display: block; }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); display: none; z-index: 999; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  @media (max-width: 640px) {
+    .main { padding: 16px; }
+    .topbar { height: auto; min-height: 60px; padding: 10px 16px; align-items: flex-start; gap: 8px; }
+    .topbar-left { align-items: flex-start; flex-direction: column; gap: 5px; }
+    .topbar-logo { font-size: 14px; }
+    .topbar-right { align-items: flex-end; flex-direction: column; gap: 5px; }
+    .batch-label { font-size: 10px; }
+    .nav-tabs { padding: 0 10px; }
+    .nav-tab { padding: 12px 10px; font-size: 11px; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 18px; }
+    .data-toolbar { align-items: flex-start; flex-direction: column; }
+    .trainee-table { min-width: 560px; }
+    .review-item-header { align-items: flex-start; flex-direction: column; gap: 8px; }
+    .schedule-item { grid-template-columns: 92px 1fr; gap: 10px; }
+    .schedule-status { grid-column: 1 / -1; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="star">🌟</div>
+      <h1>Rising Star Command Center</h1>
+      <p>新星顾问培训中央控制台</p>
+    </div>
+    <div class="role-select">
+      <label>Select Your Role 选择角色</label>
+      <select id="role-select">
+        <option value="">— Choose role —</option>
+        <option value="lpo">LPO (Lead People Officer)</option>
+        <option value="tc">Training Coordinator 培训协调员</option>
+        <option value="am">Area Manager 区域经理</option>
+        <option value="trainee">Trainee 学员</option>
+      </select>
+    </div>
+    <div class="pw-group">
+      <label>Password 密码</label>
+      <input type="password" id="pw-input" placeholder="Enter password" />
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In 登入</button>
+    <div class="login-error" id="login-error">Incorrect password. 密码错误，请重试。</div>
+    <div class="local-note">本地工具提示：资料只保存在这台电脑的浏览器中。请勿输入身份证号码、医疗资料或其他敏感个人资料。</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">Rising <span>Star</span> Command Center</div>
+      <span class="role-badge" id="role-badge"></span>
+    </div>
+    <div class="topbar-right">
+      <span class="batch-label" id="batch-label">Batch: Jun 2026 · 7 Trainees</span>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs" id="nav-tabs">
+    <button class="nav-tab active" id="nav-tab-dashboard" onclick="showPanel('dashboard', this)">📊 Dashboard</button>
+    <button class="nav-tab" id="nav-tab-timetable" onclick="showPanel('timetable', this)">🗓 Training Timetable</button>
+    <button class="nav-tab" id="nav-tab-checklist" onclick="showPanel('checklist', this)">✅ Program Checklist</button>
+    <button class="nav-tab" id="nav-tab-content" onclick="showPanel('content', this)">📚 Training Content</button>
+    <button class="nav-tab" id="nav-tab-recordings" onclick="showPanel('recordings', this)">🎙 Recordings</button>
+    <button class="nav-tab" id="nav-tab-review" onclick="showPanel('review', this)">📋 Trainee Review</button>
+    <button class="nav-tab tab-lpo tab-tc" id="nav-tab-reminders" onclick="showPanel('reminders', this)">🔔 Reminders</button>
+  </div>
+
+  <div class="main">
+    <div class="data-toolbar">
+      <div class="data-status" id="data-status">✅ 自动保存已启用 · Auto-save enabled</div>
+      <div class="data-actions">
+        <button class="btn btn-expand" onclick="exportBackup()">下载备份 Backup</button>
+        <button class="btn btn-reset" onclick="document.getElementById('backup-input').click()">恢复备份 Restore</button>
+        <input type="file" id="backup-input" accept=".json,application/json" hidden onchange="importBackup(event)" />
+      </div>
+    </div>
+
+    <div class="panel active" id="panel-dashboard">
+
+      <div class="alert alert-info" id="next-action-alert"></div>
+
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <div class="card" id="next-training-progress-card">
+        <div class="card-title">🗓 Next Training 下一场培训</div>
+        <div class="card-sub" id="next-training-sub"></div>
+        <div id="next-training-card"></div>
+      </div>
+
+      <div class="card" id="checklist-progress-card">
+        <div class="card-title">🗂 Program Checklist Progress 计划清单进度</div>
+        <div class="card-sub">7-step batch setup sequence · 7步批次设置流程</div>
+        <div class="step-progress" id="step-progress-admin"></div>
+      </div>
+
+      <div class="card" id="content-progress-card">
+        <div class="card-title">📚 Training Content Update Progress 培训内容更新进度</div>
+        <div class="card-sub">Month 1 materials — 7 modules · 第一个月教材 — 7个单元</div>
+        <div class="progress-top" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="progress-count" id="content-progress-count" style="font-size:12px;color:var(--muted);"></span>
+        </div>
+        <div class="progress-track" style="height:8px;background:var(--gray);border-radius:10px;overflow:hidden;">
+          <div class="progress-fill" id="content-progress-fill" style="height:100%;background:linear-gradient(90deg,var(--mid),var(--green));border-radius:10px;transition:width 0.3s;width:0%;"></div>
+        </div>
+      </div>
+
+      <div class="card" id="missing-recordings-card">
+        <div class="card-title">⚠️ Missing Recordings This Week 本周未提交录音</div>
+        <div class="card-sub" id="missing-sub"></div>
+        <div id="missing-list"></div>
+      </div>
+
+      <div class="card" id="sales-tracker-card">
+        <div class="card-title">📈 Sales & Performance Tracker 销售与绩效追踪</div>
+        <div class="card-sub">Synced from Google Sheet · Exams entered manually · 数据来自云端表格，考试成绩手动录入</div>
+        <div class="toolbar" style="margin-bottom:16px;">
+          <button class="btn btn-expand" onclick="syncSalesFromDrive()">🔄 Sync Sales Data 同步销售数据</button>
+          <span class="save-indicator" id="sales-sync-indicator">—</span>
+        </div>
+        <div id="sales-table-wrap"></div>
+        <div id="sales-exam-form-wrap" style="margin-top:20px;"></div>
+      </div>
+
+    </div>
+
+    <div class="panel" id="panel-timetable">
+      <div class="card">
+        <div class="card-title">Training Timetable 培训时间表</div>
+        <div class="card-sub">All dates use Malaysia time · 所有日期和时间均为马来西亚时间</div>
+        <div class="alert alert-warn">⚠️ Please confirm all items marked "待确认", then notify trainees and trainers. 请确认所有标记为"待确认"的资料，再通知学员和讲师。</div>
+        <div class="schedule-list" id="schedule-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧑‍🏫 Mentor Assignments 导师分配</div>
+        <div class="card-sub">Suggested mentor per trainee (AM = theory assessor, separate from mentor role) · 每位学员的建议导师（AM为理论考核评估员，非导师）</div>
+        <div class="table-scroll">
+          <table class="trainee-table" id="mentor-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-checklist">
+      <div class="card">
+        <div class="card-title">Program Checklist 计划清单</div>
+        <div class="card-sub">Sequential steps — complete in order · 按顺序完成</div>
+        <div class="checklist" id="checklist-items"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-content">
+      <div class="card">
+        <div class="card-title">Month 1 Training Content Update 第一个月培训内容更新</div>
+        <div class="card-sub">7 modules · Click to expand · Track update tasks per module · 点击展开 · 追踪每单元更新任务</div>
+
+        <div class="toolbar">
+          <button class="btn btn-expand" onclick="toggleAllModules()">⤢ Expand / Collapse All 展开/收起全部</button>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="save-indicator" id="save-indicator-content">✅ Saved 已保存</span>
+            <button class="btn btn-reset" onclick="resetContent()">↺ Reset Content Progress 重置内容进度</button>
+          </div>
+        </div>
+
+        <div id="module-container"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-recordings">
+      <div class="card">
+        <div class="card-title">Recording Tracker 录音追踪</div>
+        <div class="card-sub">Weekly submission status per trainee · 每位学员每周提交状态</div>
+
+        <div class="toolbar" id="recordings-sync-toolbar">
+          <button class="btn btn-expand" onclick="syncRecordingsFromDrive()">🔄 Sync from Google Drive 从云端硬盘同步</button>
+          <span class="save-indicator" id="sync-indicator">✅ Synced 已同步</span>
+        </div>
+
+        <div id="recording-weeks"></div>
+        <div class="wa-box" id="wa-recording-box">
+          <div class="wa-header">📱 <span>WhatsApp Reminder — Copy & Paste to Group</span></div>
+          <div class="wa-message" id="wa-recording-msg"></div>
+          <button class="wa-copy-btn" onclick="copyWA('wa-recording-msg')">📋 Copy Message 复制消息</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-review">
+      <div class="card">
+        <div class="card-title">Monthly Trainee Review 每月学员检讨</div>
+        <div class="card-sub">Record monthly check-in notes for each trainee · 记录每位学员的月度检讨</div>
+        <div class="review-form">
+          <div class="form-row"><label>Trainee 学员</label><select id="review-trainee"></select></div>
+          <div class="form-row"><label>Month 月份</label><input type="text" id="review-month" placeholder="e.g. July 2026" /></div>
+          <div class="form-row"><label>Sales Progress 销售进度 (RM)</label><input type="text" id="review-sales" placeholder="e.g. 8500" /></div>
+          <div class="form-row"><label>Practice Sessions Completed 完成实践次数</label><input type="text" id="review-sessions" placeholder="e.g. 12 sessions" /></div>
+          <div class="form-row"><label>Notes & Observations 备注与观察</label><textarea id="review-notes" placeholder="Key observations, areas to improve, action items..."></textarea></div>
+          <div class="form-row"><label>Overall Status 整体状态</label>
+            <select id="review-status">
+              <option value="on-track">✅ On Track 进展顺利</option>
+              <option value="watch">⚠️ Needs Attention 需要关注</option>
+              <option value="at-risk">🔴 At Risk 高风险</option>
+            </select>
+          </div>
+          <button class="submit-btn" onclick="saveReview()">Save Review 保存检讨</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Review History 检讨记录</div>
+        <div id="review-history"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-reminders">
+      <div class="card">
+        <div class="card-title">Email Reminders 电邮提醒</div>
+        <div class="card-sub">Set email addresses to receive weekly recording summary · 设置接收每周录音摘要的电邮地址</div>
+        <div class="email-box">
+          <div class="email-header">📧 Reminder Recipients 提醒接收人</div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <label>LPO Email</label>
+            <div class="email-input-row"><input type="text" id="email-lpo" placeholder="lpo@ur.com" /><button class="email-save-btn" onclick="saveEmail('lpo')">Save 保存</button></div>
+          </div>
+          <div class="form-row">
+            <label>Training Coordinator Email</label>
+            <div class="email-input-row"><input type="text" id="email-tc" placeholder="tc@ur.com" /><button class="email-save-btn" onclick="saveEmail('tc')">Save 保存</button></div>
+          </div>
+        </div>
+        <div style="margin-top:20px;">
+          <div class="section-label">Weekly Summary Preview 每周摘要预览</div>
+          <div class="wa-box">
+            <div class="wa-header">📱 <span>WhatsApp Group Message — Week Summary</span></div>
+            <div class="wa-message" id="wa-weekly-msg"></div>
+            <button class="wa-copy-btn" onclick="copyWA('wa-weekly-msg')">📋 Copy Weekly Summary 复制每周摘要</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PASSWORDS = { lpo: 'lpo2026', tc: 'tc2026', am: 'am2026', trainee: 'star2026' };
+const ROLE_LABELS = { lpo: 'LPO', tc: 'Training Coordinator', am: 'Area Manager', trainee: 'Trainee' };
+const ROLE_BADGE = { lpo: 'badge-lpo', tc: 'badge-tc', am: 'badge-am', trainee: 'badge-trainee' };
+let currentRole = '';
+
+// Google Sheet "Rising Star Recording Log" — Apps Script web app
+const RECORDING_LOG_URL = "https://script.google.com/macros/s/AKfycbyOE1Wjc1mDDRdSzCqKKXPCWMTcrtrX9O3qf4ZuJAWwzSn47iVk02bnNNjCJ2QRgNg/exec";
+// Replace with deployed web app URL from the sales Google Sheet's Apps Script
+const SALES_LOG_URL = "https://script.google.com/macros/s/AKfycbwfYQBwMKviCbDgeKvoBXtLK3rxY7BraY8H_yRRRR10AfF-KYjYX7HhJGJryEI385JK/exec";
+// Maps trainee name → Google Sheet tab name (must match exactly)
+const SALES_TAB_NAMES = {
+  'FOOK ZHI XUAN': 'Fook Zhi Xuan',
+  'CHENG ZHI YI (AVICIA)': 'Avicia',
+  'QUAH YI CHYN': 'Quah Yi Chyn',
+  'CHAN AI MEI': 'Chan Ai Mei',
+  'ESTINA LAI BINTI ABDULLAH (TINA)': 'Tina',
+  'LAU QIAN BEI': 'Lau Qian Bei',
+  'WONG WEI XUAN': 'Wong Wei Xuan',
+  'NG SHI HUI (TIFFANY)': 'Tiffany',
+  'REGINA CH\'NG PEI XUAN': 'Regina',
+  'HON YI TING (KARENE)': 'Karene',
+};
+const SALES_TARGET = 50000; // 6-month cumulative target (RM)
+
+let trainees = [
+  'FOOK ZHI XUAN',
+  'CHENG ZHI YI (AVICIA)',
+  'QUAH YI CHYN',
+  'CHAN AI MEI',
+  'ESTINA LAI BINTI ABDULLAH (TINA)',
+  'LAU QIAN BEI',
+  'WONG WEI XUAN',
+  'NG SHI HUI (TIFFANY)',
+  'REGINA CH\'NG PEI XUAN',
+  'HON YI TING (KARENE)'
+];
+
+const CHECKLIST = [
+  { id: 'c1', seq: 1, title: 'Fix Training Dates', cn: '确定培训日期', desc: 'Confirm and lock all training session dates for Month 1.', role: 'tc', roleLabel: 'TC', editable: 'date' },
+  { id: 'c2', seq: 2, title: 'Create Zoom Link', cn: '创建 Zoom 链接', desc: 'Set up Zoom meeting links for all training sessions.', role: 'tc', roleLabel: 'TC', editable: 'text' },
+  { id: 'c3', seq: 3, title: 'Remind in WhatsApp Group', cn: '在 WhatsApp 群组提醒', desc: 'Send training schedule and Zoom links to all trainees in the group.', role: 'tc', roleLabel: 'TC', editable: null },
+  { id: 'c4', seq: 4, title: 'Exam Paper Creation', cn: '创建考题', desc: 'Prepare Theory and Closing exam papers — should align with updated training content.', role: 'tc', roleLabel: 'TC', editable: null, link: 'content' },
+  { id: 'c5', seq: 5, title: 'Exam Timetable Arrangement', cn: '安排考试时间表', desc: 'Schedule Theory + Closing exam dates and notify all trainees.', role: 'tc', roleLabel: 'TC', editable: 'date' },
+  { id: 'c6', seq: 6, title: 'Exam Result Release', cn: '发布考试成绩', desc: 'Release results to trainees. Arrange retake (2 weeks later) for those who failed.', role: 'tc', roleLabel: 'TC', editable: null },
+  { id: 'c7', seq: 7, title: 'Trainee Monthly Review', cn: '学员月度检讨', desc: 'Conduct monthly check-in for all trainees. Log progress in Trainee Review tab.', role: 'all', roleLabel: 'LPO + TC', editable: null, link: 'review' },
+];
+
+const MODULES = [
+  {
+    id: 'm1', num: 1, color: '#a93226',
+    title: '顾问靶心能力 · 关键动作', sub: 'Consultant Core Competencies & Key Actions',
+    badges: [['🔴 Urgent 紧急', 'badge-urgent'], ['Senior Consultant / AM', 'badge-info'], ['Week 1', 'badge-info']],
+    tasks: [
+      { t: 'Interview top 3 current consultants to capture today\'s key actions', cn: '访谈前3名顾问，记录当前关键动作' },
+      { t: 'Rewrite competency framework to align with current KPIs', cn: '重写能力框架以对齐当前KPI' },
+      { t: 'Redesign slides — visual & story-driven, less text-heavy', cn: '重新设计幻灯片——视觉化、故事化、减少文字' },
+      { t: 'Review final draft with AM before finalizing', cn: '定稿前与区域经理审核最终草稿' },
+    ],
+    ref: [
+      ['WHAT 教什么', 'Core competencies — mindset, daily key actions, professional habits, performance benchmarks.', '心态、每日关键动作、职业习惯与绩效标准。'],
+      ['WHO 谁来教', 'Senior Consultant or Area Manager — someone who embodies current best practice.', '资深顾问或区域经理——体现当前最佳实践者。'],
+      ['WHEN 何时教', 'Week 1 of Month 1 — sets foundation before product/sales content.', '第1个月第1周——在产品或销售内容之前奠定基础。'],
+      ['WHY 为何重要', 'Trainee needs to understand what a great consultant looks like before learning how to sell.', '学员需先了解优秀顾问的样子，才能学习如何销售。'],
+      ['HOW 如何教', 'Interactive session — real examples, role model stories, day-in-the-life walkthrough.', '互动式课程——真实案例、榜样故事、日常工作演示。'],
+      ['WHERE 在哪里', 'In-person recommended for Week 1 to build energy and connection.', '建议第1周线下进行，以建立活力与连结感。'],
+    ]
+  },
+  {
+    id: 'm2', num: 2, color: '#a93226',
+    title: 'Treatment · 尖刀产品', sub: 'FABE + How to Sell + Market Comparison',
+    badges: [['🔴 Urgent 紧急', 'badge-urgent'], ['Product Specialist / TC', 'badge-info'], ['Week 1–2', 'badge-info']],
+    tasks: [
+      { t: 'Rewrite selling script to reflect current top-performer approach', cn: '依据当前顶尖表现者的方式重写销售脚本' },
+      { t: 'Conduct fresh market research on competitor positioning', cn: '进行最新市场研究，更新竞争对手定位' },
+      { t: 'Update market comparison slide with new findings', cn: '根据新发现更新市场比较幻灯片' },
+      { t: 'Modernize FABE presentation flow and language', cn: '现代化FABE呈现流程与用语' },
+      { t: 'Add roleplay script with current objection handling', cn: '加入针对当前异议处理的角色扮演脚本' },
+      { t: 'Co-create session: pair product specialist + senior consultant', cn: '共创环节：产品专家 + 资深顾问搭配进行' },
+    ],
+    ref: [
+      ['WHAT 教什么', 'Flagship treatment: what\'s inside (FABE), how to sell, market positioning vs competitors.', '尖刀产品：内容（FABE）、如何销售、与竞品的市场定位。'],
+      ['WHO 谁来教', 'Product Specialist or experienced TC who knows the treatment inside out.', '产品专家或熟悉疗程的资深培训协调员。'],
+      ['WHEN 何时教', 'Week 1–2 of Month 1 — after mindset foundation is set.', '第1个月第1至2周——心态基础建立后进行。'],
+      ['WHY 为何重要', 'Trainee\'s primary selling tool — must confidently differentiate from competitors.', '学员主要的销售工具——必须能自信区分竞品。'],
+      ['HOW 如何教', 'FABE walkthrough + live/video demo + roleplay introducing to customer.', 'FABE讲解 + 现场或视频示范 + 向客户介绍的角色扮演。'],
+      ['WHERE 在哪里', 'In-person preferred for demo; Zoom for theory.', '示范建议线下；理论可线上Zoom。'],
+    ]
+  },
+  {
+    id: 'm3', num: 3, color: '#c75b1a',
+    title: 'Pricing 价格', sub: 'Price List + How to Present Pricing Confidently',
+    badges: [['🟠 Minor 小幅', 'badge-update'], ['TC', 'badge-info'], ['Week 2', 'badge-info']],
+    tasks: [
+      { t: 'Verify price list is current — confirm no package changes', cn: '核实价格表为最新版本——确认套餐无变动' },
+      { t: 'Add section on how to present pricing confidently', cn: '加入如何自信呈现价格的内容' },
+      { t: 'Add price anchoring technique + roleplay drill', cn: '加入价格锚定技巧 + 角色扮演演练' },
+    ],
+    ref: [
+      ['WHAT 教什么', 'Current pricing structure, package options, confident price presentation.', '当前价格结构、配套选项、自信呈现价格。'],
+      ['WHO 谁来教', 'Training Coordinator — factual content delivery.', '培训协调员——事实性内容讲授。'],
+      ['WHEN 何时教', 'Week 2 — after treatment knowledge is established.', '第2周——在掌握疗程知识之后。'],
+      ['WHY 为何重要', 'Pricing confidence is a common new-consultant weakness; many lose sales here.', '价格自信是新顾问常见弱点，许多销售在此流失。'],
+      ['HOW 如何教', 'Price list walkthrough + "price reveal" roleplay + anchoring technique.', '价格表讲解 + "价格揭示"角色扮演 + 锚定技巧。'],
+      ['WHERE 在哪里', 'Zoom or in-person — both work.', '线上或线下均可。'],
+    ]
+  },
+  {
+    id: 'm4', num: 4, color: '#1a7a4a',
+    title: 'Customer Flow 客户流程', sub: 'End-to-End Customer Visit Journey',
+    badges: [['🟢 OK 完好', 'badge-ok'], ['TC', 'badge-info'], ['Week 2', 'badge-info']],
+    tasks: [
+      { t: 'Spot check with AM — confirm flow hasn\'t changed', cn: '与区域经理核实——确认流程未变动' },
+      { t: 'Add shadowing session as required step', cn: '将随行观察列为必修环节' },
+    ],
+    ref: [
+      ['WHAT 教什么', 'Step-by-step customer consultation flow — arrival to closing to follow-up.', '客户咨询拜访流程——从到达到成交到跟进。'],
+      ['WHO 谁来教', 'Training Coordinator.', '培训协调员。'],
+      ['WHEN 何时教', 'Week 2 — before practicing live sessions.', '第2周——在真实会面练习之前。'],
+      ['WHY 为何重要', 'Operational backbone of every visit — avoids confusing customers.', '每次拜访的运营骨干——避免让客户困惑。'],
+      ['HOW 如何教', 'Visual flowchart + shadow a senior consultant for one live session.', '可视化流程图 + 随行观察一次真实会面。'],
+      ['WHERE 在哪里', 'Zoom for theory, in-person for shadowing.', '理论线上Zoom，随行观察线下。'],
+    ]
+  },
+  {
+    id: 'm5', num: 5, color: '#1a7a4a',
+    title: 'System 系统操作', sub: 'CRM / Booking / Sales Recording System',
+    badges: [['🟢 OK 完好', 'badge-ok'], ['TC / System Admin', 'badge-info'], ['Week 3', 'badge-info']],
+    tasks: [
+      { t: 'Confirm system UI hasn\'t changed — update screenshots if needed', cn: '确认系统界面未变——如有变动更新截图' },
+      { t: 'Add hands-on practice with test account', cn: '加入使用测试账户的实际操作练习' },
+    ],
+    ref: [
+      ['WHAT 教什么', 'CRM, booking, sales recording, and reporting tools used daily.', 'CRM、预约、销售记录及每日使用的报告工具。'],
+      ['WHO 谁来教', 'Training Coordinator or system admin.', '培训协调员或系统管理员。'],
+      ['WHEN 何时教', 'Week 3 — after customer flow is understood.', '第3周——在了解客户流程之后。'],
+      ['WHY 为何重要', 'System errors/missed entries are a major source of operational issues.', '系统错误和遗漏录入是运营问题的主要来源。'],
+      ['HOW 如何教', 'Screen-share live walkthrough + hands-on practice with test account.', '屏幕共享实时演示 + 测试账户实操练习。'],
+      ['WHERE 在哪里', 'Zoom — screen share works perfectly.', '线上Zoom——屏幕共享非常适合。'],
+    ]
+  },
+  {
+    id: 'm6', num: 6, color: '#c75b1a',
+    title: 'FAQ 秘笈 · Objection Handling', sub: 'Common Customer Questions & Scripted Responses',
+    badges: [['🟠 Minor 小幅', 'badge-update'], ['Senior Consultant', 'badge-info'], ['Week 3', 'badge-info']],
+    tasks: [
+      { t: 'Survey AM + senior consultants for new objections customers ask today', cn: '向区域经理和资深顾问调查当前客户的新异议' },
+      { t: 'Update scripts to reflect evolved selling approach and natural tone', cn: '更新脚本以反映演变后的销售方式与自然语气' },
+      { t: 'Compile into updated FAQ 秘笈 reference doc', cn: '整理成更新版FAQ秘笈参考文档' },
+    ],
+    ref: [
+      ['WHAT 教什么', 'Scripted responses to common customer objections — ready-made answer bank.', '针对常见客户异议的脚本回应——现成答案库。'],
+      ['WHO 谁来教', 'Senior Consultant — real experience handling objections daily.', '资深顾问——具有每日处理异议的实际经验。'],
+      ['WHEN 何时教', 'Week 3 — after product and pricing knowledge is in place.', '第3周——在掌握产品和价格知识之后。'],
+      ['WHY 为何重要', 'Most sales are lost at the objection stage — builds confidence to handle any question.', '大多数销售在异议阶段流失——建立处理任何问题的信心。'],
+      ['HOW 如何教', 'Read common Q&A + roleplay drill — trainer plays difficult customer.', '阅读常见问答 + 角色扮演——培训师扮演难缠客户。'],
+      ['WHERE 在哪里', 'In-person preferred — roleplay energy is better face-to-face.', '建议线下进行——角色扮演面对面氛围更佳。'],
+    ]
+  },
+  {
+    id: 'm7', num: 7, color: '#1a7a4a',
+    title: 'Closing · DISC Customer', sub: 'Identify Customer Personality & Close Accordingly',
+    badges: [['🟢 OK 完好', 'badge-ok'], ['Senior Consultant / AM', 'badge-info'], ['Week 4', 'badge-info']],
+    tasks: [
+      { t: 'Confirm DISC framework content — no major changes needed', cn: '确认DISC框架内容——无需重大变更' },
+      { t: 'Update roleplay scenarios using new FAQ 秘笈 objections', cn: '使用新版FAQ秘笈异议更新角色扮演场景' },
+    ],
+    ref: [
+      ['WHAT 教什么', 'DISC personality profiling + adapting closing approach by customer type.', 'DISC性格分析 + 依客户类型调整成交方式。'],
+      ['WHO 谁来教', 'Senior Consultant or AM with strong closing track record.', '具有强劲成交记录的资深顾问或区域经理。'],
+      ['WHEN 何时教', 'Week 4 — capstone module tying everything together.', '第4周——整合所有内容的核心单元。'],
+      ['WHY 为何重要', 'Different customers need different closing approaches — one-size-fits-all loses sales.', '不同客户需要不同成交方式——千篇一律会失去销售。'],
+      ['HOW 如何教', 'DISC theory + video examples + roleplay closing with 4 customer types.', 'DISC理论 + 视频示例 + 4种客户类型成交角色扮演。'],
+      ['WHERE 在哪里', 'In-person strongly recommended — most interactive module.', '强烈建议线下——互动性最高的单元。'],
+    ]
+  },
+];
+
+const WEEKS = [
+  { id: 'w1', label: 'Week 1 · 16–20 Jun 2026', start: '2026-06-16', end: '2026-06-20', logLabel: 'Week 1 (16-20 Jun)' },
+  { id: 'w2', label: 'Week 2 · 23–27 Jun 2026', start: '2026-06-23', end: '2026-06-27', logLabel: 'Week 2 (23-27 Jun)' },
+  { id: 'w3', label: 'Week 3 · 30 Jun – 4 Jul 2026', start: '2026-06-30', end: '2026-07-04', logLabel: 'Week 3 (30 Jun-4 Jul)' },
+  { id: 'w4', label: 'Week 4 · 7–11 Jul 2026', start: '2026-07-07', end: '2026-07-11', logLabel: 'Week 4 (7-11 Jul)' },
+];
+
+const TRAINING_SCHEDULE = [
+  { date: '2026-06-17', time: '18:00', title: 'Rising Star Orientation', trainer: 'AAM Phei Chia', type: 'training' },
+  { date: '2026-06-18', time: '17:30', title: 'Consultant 靶心能力 & Consultant Flow', trainer: 'Dr Nicole', type: 'training' },
+  { date: '2026-06-22', time: '11:00', title: 'Theory Assessment Day (Treatment + Pricing)', trainer: 'AM Hester / AM Nicole / AM Sharon / AAM Phei Chia (per trainee)', type: 'assessment' },
+  { date: '2026-06-22', time: '18:00', title: 'Break and Build Treatment', trainer: 'Dr Jemimah', type: 'training' },
+  { date: '2026-06-23', time: '17:30', title: 'FAQ 秘笈', trainer: '待确认', type: 'training' },
+  { date: '2026-06-24', time: '17:30', title: 'Planning & Closing Type D Customer (Demo + Role Play)', trainer: 'AAM Phei Chia', type: 'training' },
+  { date: '2026-06-30', time: '17:30', title: 'Planning & Closing Type I Customer (Demo + Role Play)', trainer: 'AAM Phei Chia', type: 'training' },
+  { date: '2026-07-01', time: '17:30', title: 'Planning & Closing Type S Customer (Demo + Role Play)', trainer: 'AAM Phei Chia', type: 'training' },
+  { date: '2026-07-07', time: '17:00', title: 'Planning & Closing Type C Customer (Demo + Role Play)', trainer: 'AAM Phei Chia', type: 'training' },
+  { date: '2026-07-08', time: '17:00', title: '为什么顾客要今天跟你买？', trainer: 'AAM Phei Chia', type: 'training' },
+  { date: '2026-07-14', time: '11:00', title: 'Closing Assessment (Case Scenario)', trainer: '待确认', type: 'assessment' },
+];
+
+// Suggested mentor assignments per trainee (AM = theory assessor, not mentor)
+const MENTOR_ASSIGNMENTS = [
+  { trainee: 'QUAH YI CHYN', outlet: 'MA', mentor: 'Jia Lin' },
+  { trainee: 'LAU QIAN BEI', outlet: 'SU', mentor: 'Sanny' },
+  { trainee: 'WONG WEI XUAN', outlet: 'SU', mentor: 'Ai Ni' },
+  { trainee: 'CHAN AI MEI', outlet: 'BM', mentor: 'Honey' },
+  { trainee: 'CHENG ZHI YI (AVICIA)', outlet: 'GY', mentor: 'Clarise' },
+  { trainee: 'FOOK ZHI XUAN', outlet: 'CL', mentor: 'Alice' },
+  { trainee: 'ESTINA LAI BINTI ABDULLAH (TINA)', outlet: 'SS2', mentor: 'Athena' },
+  { trainee: 'NG SHI HUI (TIFFANY)', outlet: '—', mentor: 'Wennie' },
+  { trainee: 'REGINA CH\'NG PEI XUAN', outlet: '—', mentor: 'Syvin' },
+  { trainee: 'HON YI TING (KARENE)', outlet: '—', mentor: 'Syvin' },
+];
+
+const STORAGE_KEY = 'rising-star-command-center-v2';
+const createDefaultSalesEntry = () => ({
+  visits: 0,
+  confirmedSales: 0,
+  invoices: [],
+  lastSync: null,
+  theoryExam: { result: '', score: '', date: '' },
+  closingExam: { result: '', score: '', date: '' },
+});
+const createDefaultState = () => ({
+  checklist: {},
+  content: MODULES.map(m => ({ id: m.id, tasks: m.tasks.map(() => false), notes: '', assignee: '', due: '' })),
+  recordings: {},
+  reviews: [],
+  emails: { lpo: '', tc: '' },
+  timetable: {}, // overrides: { [index]: { trainer, time } }
+  sales: Object.fromEntries(trainees.map(t => [t, createDefaultSalesEntry()])),
+});
+let state = createDefaultState();
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || typeof saved !== 'object') return;
+    state = {
+      ...createDefaultState(),
+      ...saved,
+      checklist: saved.checklist || {},
+      recordings: saved.recordings || {},
+      reviews: Array.isArray(saved.reviews) ? saved.reviews : [],
+      emails: { ...createDefaultState().emails, ...(saved.emails || {}) },
+      timetable: saved.timetable || {},
+      sales: Object.fromEntries(trainees.map(t => [t, { ...createDefaultSalesEntry(), ...(saved.sales?.[t] || {}) }])),
+      content: MODULES.map((module, index) => ({
+        ...createDefaultState().content[index],
+        ...(saved.content?.[index] || {}),
+        tasks: module.tasks.map((_, taskIndex) => Boolean(saved.content?.[index]?.tasks?.[taskIndex]))
+      }))
+    };
+  } catch (error) {
+    console.warn('Saved data could not be loaded.', error);
+  }
+}
+
+function persistState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const status = document.getElementById('data-status');
+  if (status) {
+    status.textContent = `✅ 已自动保存 · ${formatDateTime(new Date())}`;
+  }
+}
+
+function doLogin() {
+  const role = document.getElementById('role-select').value;
+  const pw = document.getElementById('pw-input').value;
+  if (!role) { showLoginError('Please select a role.'); return; }
+  if (pw !== PASSWORDS[role]) { showLoginError('Incorrect password. 密码错误，请重试。'); return; }
+  currentRole = role;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const badge = document.getElementById('role-badge');
+  badge.textContent = ROLE_LABELS[role];
+  badge.className = 'role-badge ' + ROLE_BADGE[role];
+  initApp();
+}
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+function doLogout() {
+  currentRole = '';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('role-select').value = '';
+}
+
+function showPanel(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'timetable') renderTimetable();
+  if (name === 'checklist') renderChecklist();
+  if (name === 'content') renderModules();
+  if (name === 'recordings') renderRecordings();
+  if (name === 'review') renderReview();
+  if (name === 'reminders') renderReminders();
+}
+
+function initApp() {
+  document.getElementById('batch-label').textContent = `Batch: Jun 2026 · ${trainees.length} Trainees`;
+  renderDashboard();
+  renderTimetable();
+  renderChecklist();
+  renderModules();
+  renderRecordings();
+  renderReview();
+  renderReminders();
+  const remTab = document.querySelector('[onclick*="reminders"]');
+  remTab.style.display = currentRole === 'am' ? 'none' : '';
+  applyRoleRestrictions();
+  // Auto-sync recording status from Google Drive log on load
+  syncRecordingsFromDrive();
+}
+
+// Trainee role: view-only access limited to Sales Tracker (Dashboard) + read-only Recordings.
+// Hides all other nav tabs and the non-sales dashboard cards.
+function applyRoleRestrictions() {
+  const isTrainee = currentRole === 'trainee';
+  ['nav-tab-timetable', 'nav-tab-checklist', 'nav-tab-content', 'nav-tab-review', 'nav-tab-reminders'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isTrainee ? 'none' : '';
+  });
+  ['next-action-alert', 'stat-grid', 'next-training-progress-card', 'checklist-progress-card', 'content-progress-card', 'missing-recordings-card'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isTrainee ? 'none' : '';
+  });
+  const syncToolbar = document.getElementById('recordings-sync-toolbar');
+  if (syncToolbar) syncToolbar.style.display = isTrainee ? 'none' : '';
+  const waBox = document.getElementById('wa-recording-box');
+  if (waBox) waBox.style.display = isTrainee ? 'none' : '';
+  if (isTrainee) showPanel('dashboard', document.getElementById('nav-tab-dashboard'));
+}
+
+function renderDashboard() {
+  const doneSteps = CHECKLIST.filter(c => state.checklist[c.id]?.done).length;
+  const totalSteps = CHECKLIST.length;
+
+  let contentTotal = 0, contentDone = 0;
+  MODULES.forEach((m, mi) => { contentTotal += m.tasks.length; contentDone += state.content[mi].tasks.filter(Boolean).length; });
+  const contentPct = contentTotal ? Math.round((contentDone / contentTotal) * 100) : 0;
+  const urgentModulesRemaining = MODULES.filter((m, mi) => {
+    const isUrgent = m.badges.some(b => b[1] === 'badge-urgent');
+    const allDone = state.content[mi].tasks.every(Boolean);
+    return isUrgent && !allDone;
+  }).length;
+
+  const allRecordings = WEEKS.flatMap(w => trainees.map(t => `${w.id}_${t}`));
+  const submitted = allRecordings.filter(k => state.recordings[k]).length;
+  const missing = allRecordings.length - submitted;
+  const thisWeek = getCurrentWeek();
+  const missingThisWeek = trainees.filter(t => !state.recordings[`${thisWeek.id}_${t}`]);
+
+  const nextTrainingIdx = getNextTrainingIndex();
+  const nextTrainingSub = document.getElementById('next-training-sub');
+  const nextTrainingCard = document.getElementById('next-training-card');
+  if (nextTrainingIdx !== -1) {
+    const nextTraining = getEffectiveScheduleItem(TRAINING_SCHEDULE[nextTrainingIdx], nextTrainingIdx);
+    const days = daysUntil(nextTraining.date);
+    nextTrainingSub.textContent = days === 0 ? 'Today · 今天' : days === 1 ? 'Tomorrow · 明天' : `${days} days remaining · 还有 ${days} 天`;
+    nextTrainingCard.innerHTML = scheduleItemHTML(nextTraining, nextTrainingIdx, false);
+  } else {
+    nextTrainingSub.textContent = 'No upcoming session · 暂无即将进行的培训';
+    nextTrainingCard.innerHTML = '<div style="color:var(--muted);font-size:13px;">All scheduled sessions have ended. 所有已安排场次均已结束。</div>';
+  }
+
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat-card blue" onclick="navTo('checklist')"><div class="stat-num">${doneSteps}/${totalSteps}</div><div class="stat-label">Program Checklist 计划清单</div></div>
+    <div class="stat-card purple" onclick="navTo('content')"><div class="stat-num">${contentPct}%</div><div class="stat-label">Content Updated 内容更新进度</div></div>
+    <div class="stat-card green"><div class="stat-num">${trainees.length}</div><div class="stat-label">Active Trainees 活跃学员</div></div>
+    <div class="stat-card gold" onclick="navTo('recordings')"><div class="stat-num">${submitted}</div><div class="stat-label">Recordings Submitted 已提交录音</div></div>
+    <div class="stat-card ${missing > 0 ? 'red' : 'green'}" onclick="navTo('recordings')"><div class="stat-num">${missing}</div><div class="stat-label">Missing Recordings 未提交录音</div></div>
+    <div class="stat-card orange" onclick="navTo('review')"><div class="stat-num">${state.reviews.length}</div><div class="stat-label">Reviews Logged 已记录检讨</div></div>
+  `;
+
+  const nextStep = CHECKLIST.find((c, i) => !state.checklist[c.id]?.done);
+  let alertHTML = '';
+  if (urgentModulesRemaining > 0) {
+    alertHTML = `<span style="font-size:16px;">📚</span><div><strong>Priority:</strong> ${urgentModulesRemaining} urgent training module(s) still need content updates before Exam Paper Creation (Step 4). <span style="display:block;font-size:11px;margin-top:2px;">优先事项：${urgentModulesRemaining} 个紧急培训单元仍需更新内容，才能进行考题创建（第4步）。</span> <button class="btn btn-expand" style="margin-top:8px;padding:5px 12px;font-size:11px;" onclick="navTo('content')">Go to Training Content →</button></div>`;
+  } else if (nextStep) {
+    alertHTML = `<span style="font-size:16px;">👉</span><div><strong>Next Step:</strong> ${nextStep.seq}. ${nextStep.title} (${nextStep.cn}) — assigned to ${nextStep.roleLabel} <span style="display:block;font-size:11px;margin-top:2px;">下一步行动如上所示</span> <button class="btn btn-expand" style="margin-top:8px;padding:5px 12px;font-size:11px;" onclick="navTo('checklist')">Go to Program Checklist →</button></div>`;
+  } else {
+    alertHTML = `<span style="font-size:16px;">🎉</span><div><strong>All caught up!</strong> Program checklist and content updates are complete for this batch. <span style="display:block;font-size:11px;margin-top:2px;">本批次的计划清单和内容更新均已完成！</span></div>`;
+  }
+  const alertEl = document.getElementById('next-action-alert');
+  alertEl.className = urgentModulesRemaining > 0 ? 'alert alert-warn' : (nextStep ? 'alert alert-info' : 'alert alert-green');
+  alertEl.innerHTML = alertHTML;
+
+  let stepsHTML = '';
+  CHECKLIST.forEach((c, i) => {
+    const done = state.checklist[c.id]?.done;
+    const isNext = !done && (i === 0 || state.checklist[CHECKLIST[i-1].id]?.done);
+    const cls = done ? 'done' : isNext ? 'active' : 'pending';
+    stepsHTML += `<div class="step"><div class="step-dot ${cls}">${done ? '✓' : c.seq}</div><div class="step-label">${c.title}</div></div>`;
+    if (i < CHECKLIST.length - 1) stepsHTML += `<div class="step-connector ${done ? 'done' : ''}"></div>`;
+  });
+  document.getElementById('step-progress-admin').innerHTML = stepsHTML;
+
+  document.getElementById('content-progress-fill').style.width = contentPct + '%';
+  document.getElementById('content-progress-count').textContent = `${contentDone} / ${contentTotal} update tasks done (${contentPct}%)`;
+
+  document.getElementById('missing-sub').textContent = `${thisWeek.label} · ${missingThisWeek.length} trainees have not submitted`;
+  const ml = document.getElementById('missing-list');
+  if (missingThisWeek.length === 0) {
+    ml.innerHTML = '<div style="color:var(--green);font-size:13px;font-weight:600;">✅ All trainees submitted this week! 本周所有学员已提交！</div>';
+  } else {
+    ml.innerHTML = missingThisWeek.map(t => `<span class="status-badge s-missing" style="margin:3px;display:inline-block;">${t}</span>`).join('');
+  }
+
+  renderSalesTracker();
+}
+
+function renderTimetable() {
+  const container = document.getElementById('schedule-list');
+  if (!container) return;
+  container.innerHTML = TRAINING_SCHEDULE.map((item, idx) => scheduleItemHTML(getEffectiveScheduleItem(item, idx), idx, true)).join('');
+  renderMentors();
+}
+
+function getEffectiveScheduleItem(item, idx) {
+  const override = state.timetable?.[idx];
+  if (!override) return item;
+  return { ...item, ...override };
+}
+
+function renderMentors() {
+  const table = document.getElementById('mentor-table');
+  if (!table) return;
+  table.innerHTML = `
+    <thead><tr><th>Trainee 学员</th><th>Outlet 门店</th><th>Suggested Mentor 建议导师</th></tr></thead>
+    <tbody>
+      ${MENTOR_ASSIGNMENTS.map(m => `
+        <tr>
+          <td><strong>${escapeHTML(m.trainee)}</strong></td>
+          <td>${escapeHTML(m.outlet)}</td>
+          <td><span class="status-badge s-submitted">✅ ${escapeHTML(m.mentor)}</span></td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+}
+
+function scheduleItemHTML(item, idx, showPast) {
+  const isPast = getScheduleDate(item) < startOfToday();
+  const missing = [];
+  if (!item.time) missing.push('时间');
+  if (!item.trainer || item.trainer === '待确认') missing.push('讲师/负责人');
+  const status = isPast
+    ? '<span class="status-badge s-submitted">已结束 Past</span>'
+    : missing.length
+      ? '<span class="status-badge s-pending">待确认 Pending</span>'
+      : '<span class="status-badge s-submitted">已安排 Scheduled</span>';
+  const date = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(new Date(`${item.date}T00:00:00+08:00`));
+  return `
+    <div class="schedule-item ${item.type === 'assessment' ? 'assessment' : ''} ${isPast && showPast ? 'past' : ''}" id="schedule-item-${idx}">
+      <div>
+        <div class="schedule-date">${date}</div>
+        <div class="schedule-time">${item.time ? formatTime(item.time) : '时间待确认'}</div>
+      </div>
+      <div>
+        <div class="schedule-title">${escapeHTML(item.title)}</div>
+        <div class="schedule-trainer" id="schedule-trainer-display-${idx}">讲师/负责人：${escapeHTML(item.trainer)} <span class="ref-toggle" onclick="toggleScheduleEdit(${idx})" style="margin-left:6px;">✏️ Edit 编辑</span></div>
+        <div id="schedule-edit-${idx}" style="display:none; margin-top:8px;">
+          <div class="meta-row" style="margin-top:0;">
+            <div class="meta-field">
+              <label>Trainer / PIC 讲师/负责人</label>
+              <input type="text" id="schedule-trainer-input-${idx}" value="${escapeHTML(item.trainer)}" />
+            </div>
+            <div class="meta-field">
+              <label>Time 时间 (24hr, e.g. 17:30)</label>
+              <input type="text" id="schedule-time-input-${idx}" value="${escapeHTML(item.time)}" placeholder="HH:MM" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn btn-expand" onclick="saveScheduleEdit(${idx})">💾 Save 保存</button>
+            <button class="btn btn-reset" onclick="toggleScheduleEdit(${idx})">Cancel 取消</button>
+          </div>
+        </div>
+        ${missing.length && !isPast ? `<div class="schedule-warning">需确认：${missing.join('、')}</div>` : ''}
+      </div>
+      <div class="schedule-status">${status}</div>
+    </div>
+  `;
+}
+
+function toggleScheduleEdit(idx) {
+  const editEl = document.getElementById(`schedule-edit-${idx}`);
+  const displayEl = document.getElementById(`schedule-trainer-display-${idx}`);
+  const isOpen = editEl.style.display !== 'none';
+  editEl.style.display = isOpen ? 'none' : 'block';
+  displayEl.querySelector('.ref-toggle').style.display = isOpen ? 'inline-flex' : 'none';
+}
+
+function saveScheduleEdit(idx) {
+  const trainer = document.getElementById(`schedule-trainer-input-${idx}`).value.trim();
+  const time = document.getElementById(`schedule-time-input-${idx}`).value.trim();
+  if (!state.timetable) state.timetable = {};
+  state.timetable[idx] = {
+    trainer: trainer || TRAINING_SCHEDULE[idx].trainer,
+    time: time
+  };
+  persistState();
+  renderTimetable();
+  renderDashboard();
+  showToast('✅ Timetable updated! 时间表已更新！');
+}
+
+function getNextTraining() {
+  const now = new Date();
+  return TRAINING_SCHEDULE.find((item, idx) => getScheduleDate(getEffectiveScheduleItem(item, idx)) >= now) || null;
+}
+
+function getNextTrainingIndex() {
+  const now = new Date();
+  return TRAINING_SCHEDULE.findIndex((item, idx) => getScheduleDate(getEffectiveScheduleItem(item, idx)) >= now);
+}
+
+function getScheduleDate(item) {
+  return new Date(`${item.date}T${item.time || '23:59'}:00+08:00`);
+}
+
+function startOfToday() {
+  const now = new Date();
+  return new Date(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(now) + 'T00:00:00+08:00');
+}
+
+function daysUntil(date) {
+  const target = new Date(`${date}T00:00:00+08:00`);
+  return Math.max(0, Math.ceil((target - startOfToday()) / 86400000));
+}
+
+function formatTime(time) {
+  const [hour, minute] = time.split(':').map(Number);
+  const suffix = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${String(minute).padStart(2, '0')} ${suffix}`;
+}
+
+function navTo(panelName) {
+  const btn = document.querySelector(`.nav-tab[onclick*="'${panelName}'"]`);
+  showPanel(panelName, btn);
+}
+
+function renderChecklist() {
+  const container = document.getElementById('checklist-items');
+  container.innerHTML = '';
+  CHECKLIST.forEach((item, i) => {
+    const prevDone = i === 0 || state.checklist[CHECKLIST[i-1].id]?.done;
+    const thisDone = state.checklist[item.id]?.done;
+    const locked = !prevDone && !thisDone;
+
+    if (currentRole === 'am' && item.id !== 'c7') return;
+
+    const div = document.createElement('div');
+    div.className = `check-item${thisDone ? ' done' : ''}${locked ? ' locked' : ''}`;
+    div.onclick = () => !locked && toggleCheck(item.id);
+
+    let inputHTML = '';
+    if (item.editable === 'date' && !thisDone) {
+      inputHTML = `<input class="check-input" type="date" id="input-${item.id}" onclick="event.stopPropagation()" placeholder="Select date" />`;
+    } else if (item.editable === 'text' && !thisDone) {
+      inputHTML = `<input class="check-input" type="text" id="input-${item.id}" onclick="event.stopPropagation()" placeholder="Paste Zoom link here..." />`;
+    }
+
+    const savedVal = state.checklist[item.id]?.value;
+    const doneAt = state.checklist[item.id]?.doneAt;
+    let linkHTML = '';
+    if (item.link) {
+      const label = item.link === 'content' ? 'View Training Content →' : 'View Trainee Review →';
+      linkHTML = `<button class="btn btn-expand" style="margin-top:8px;padding:5px 12px;font-size:11px;" onclick="event.stopPropagation(); navTo('${item.link}')">${label}</button>`;
+    }
+
+    div.innerHTML = `
+      <div class="check-box">${thisDone ? '✓' : ''}</div>
+      <div class="check-content">
+        <div class="check-title">${item.seq}. ${item.title}</div>
+        <div class="check-title-cn">${item.cn}</div>
+        <div class="check-desc">${item.desc}</div>
+        <div class="check-meta">
+          <span class="check-tag tag-${item.role === 'all' ? 'all' : item.role}">${item.roleLabel}</span>
+          ${locked ? '<span class="check-tag" style="background:#f0f0f0;color:#aaa;">🔒 Complete previous step first</span>' : ''}
+        </div>
+        ${inputHTML}
+        ${savedVal ? `<div class="check-date">📌 ${escapeHTML(savedVal)}</div>` : ''}
+        ${doneAt ? `<div class="check-date">✓ Completed: ${doneAt}</div>` : ''}
+        ${linkHTML}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggleCheck(id) {
+  const item = CHECKLIST.find(c => c.id === id);
+  if (!state.checklist[id]?.done) {
+    let value = '';
+    const inputEl = document.getElementById(`input-${id}`);
+    if (inputEl) value = inputEl.value;
+    state.checklist[id] = { done: true, value, doneBy: currentRole, doneAt: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) };
+    showToast(`✅ "${item.title}" marked as done!`);
+  } else {
+    state.checklist[id] = { done: false };
+  }
+  persistState();
+  renderChecklist();
+  renderDashboard();
+}
+
+function renderModules() {
+  const container = document.getElementById('module-container');
+  const openIds = new Set();
+  document.querySelectorAll('.module.open').forEach(el => openIds.add(el.id));
+
+  container.innerHTML = '';
+  MODULES.forEach((mod, mi) => {
+    const st = state.content[mi];
+    const doneCount = st.tasks.filter(Boolean).length;
+    const allDone = doneCount === mod.tasks.length;
+
+    const div = document.createElement('div');
+    div.className = 'module' + (allDone ? ' complete' : '') + (openIds.has('module-' + mod.id) ? ' open' : '');
+    div.id = 'module-' + mod.id;
+
+    div.innerHTML = `
+      <div class="module-header" onclick="toggleModule('${mod.id}')">
+        <div class="module-left">
+          <div class="module-num" style="background:${mod.color};">${mod.num}</div>
+          <div>
+            <div class="module-title">${mod.title}<span>${mod.sub}</span></div>
+            <div class="module-badges">
+              ${mod.badges.map(b => `<span class="badge ${b[1]}">${b[0]}</span>`).join('')}
+              <span class="badge" style="background:#f0f0f0;color:#555;">${doneCount}/${mod.tasks.length} tasks done</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-toggle">▼</div>
+      </div>
+      <div class="module-body">
+        <div class="task-list">
+          ${mod.tasks.map((task, ti) => `
+            <div class="task-item ${st.tasks[ti] ? 'done' : ''}" onclick="toggleTask(${mi}, ${ti})">
+              <div class="task-checkbox">${st.tasks[ti] ? '✓' : ''}</div>
+              <div class="task-text ${st.tasks[ti] ? 'done' : ''}">${task.t}<span>${task.cn}</span></div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="meta-row">
+          <div class="meta-field"><label>Assigned To 负责人</label><input type="text" placeholder="Name..." value="${escapeHTML(st.assignee)}" onclick="event.stopPropagation()" onchange="updateModuleMeta(${mi}, 'assignee', this.value)" /></div>
+          <div class="meta-field"><label>Target Date 目标日期</label><input type="date" value="${escapeHTML(st.due)}" onclick="event.stopPropagation()" onchange="updateModuleMeta(${mi}, 'due', this.value)" /></div>
+        </div>
+        <div class="notes-area">
+          <div class="notes-label">Notes 备注</div>
+          <textarea class="notes-input" placeholder="Add notes, links to drafts, who to follow up with..." onclick="event.stopPropagation()" onchange="updateModuleMeta(${mi}, 'notes', this.value)">${escapeHTML(st.notes)}</textarea>
+        </div>
+        <div class="ref-toggle" onclick="toggleRef('${mod.id}', event)">📖 View 5W1H Reference 查看5W1H参考资料 <span id="ref-arrow-${mod.id}">▼</span></div>
+        <div class="ref-content" id="ref-${mod.id}">
+          ${mod.ref.map(r => `<div class="ref-row"><b>${r[0]}</b><div>${r[1]}<span class="cn">${r[2]}</span></div></div>`).join('')}
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggleModule(id) { document.getElementById('module-' + id).classList.toggle('open'); }
+function toggleRef(id, evt) {
+  if (evt) evt.stopPropagation();
+  const ref = document.getElementById('ref-' + id);
+  const arrow = document.getElementById('ref-arrow-' + id);
+  ref.classList.toggle('open');
+  arrow.textContent = ref.classList.contains('open') ? '▲' : '▼';
+}
+function toggleTask(mi, ti) {
+  state.content[mi].tasks[ti] = !state.content[mi].tasks[ti];
+  persistState();
+  saveIndicator('content');
+  renderModules();
+  renderDashboard();
+  document.getElementById('module-' + MODULES[mi].id).classList.add('open');
+}
+function updateModuleMeta(mi, field, value) {
+  state.content[mi][field] = value;
+  persistState();
+  saveIndicator('content');
+}
+function toggleAllModules() {
+  const modules = document.querySelectorAll('.module');
+  const anyClosed = Array.from(modules).some(m => !m.classList.contains('open'));
+  modules.forEach(m => m.classList.toggle('open', anyClosed));
+}
+function resetContent() {
+  if (!confirm('Reset all training content progress, notes, and assignments?\n重置所有培训内容进度、备注及负责人？')) return;
+  state.content = MODULES.map(m => ({ id: m.id, tasks: m.tasks.map(() => false), notes: '', assignee: '', due: '' }));
+  persistState();
+  renderModules();
+  renderDashboard();
+}
+
+function renderRecordings() {
+  const container = document.getElementById('recording-weeks');
+  container.innerHTML = '';
+  WEEKS.forEach(week => {
+    const submitted = trainees.filter(t => state.recordings[`${week.id}_${t}`]);
+    const missing = trainees.filter(t => !state.recordings[`${week.id}_${t}`]);
+    const div = document.createElement('div');
+    div.className = 'recording-week';
+    div.innerHTML = `
+      <div class="week-header">
+        <span class="week-title">🗓 ${week.label}</span>
+        <span class="week-summary">${submitted.length}/${trainees.length} submitted · ${missing.length} missing</span>
+      </div>
+      <div class="week-body table-scroll">
+        <table class="trainee-table">
+          <thead><tr><th>Trainee 学员</th><th>Status 状态</th>${!['am','trainee'].includes(currentRole) ? '<th>Action 操作</th>' : ''}</tr></thead>
+          <tbody>
+            ${trainees.map(t => {
+              const key = `${week.id}_${t}`;
+              const done = state.recordings[key];
+              return `<tr>
+                <td><strong>${t}</strong></td>
+                <td><span class="status-badge ${done ? 's-submitted' : 's-missing'}">${done ? '✅ Submitted 已提交' : '❌ Missing 未提交'}</span></td>
+                ${!['am','trainee'].includes(currentRole) ? `<td><button onclick="toggleRecording('${key}')" style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;background:${done ? '#fcecea' : '#e8f8ef'};color:${done ? 'var(--red)' : 'var(--green)'};">${done ? 'Unmark' : 'Mark Submitted'}</button></td>` : ''}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  const thisWeek = getCurrentWeek();
+  const missingNames = trainees.filter(t => !state.recordings[`${thisWeek.id}_${t}`]);
+  const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  document.getElementById('wa-recording-msg').textContent =
+`📋 *Rising Star — Weekly Recording Reminder*
+新星计划 — 每周录音提醒
+
+Week: ${thisWeek.label}
+Date: ${today}
+
+Please submit your session recording and visit log to the Drive folder by end of day.
+请在今天下班前将您的会面录音及拜访记录上传至指定云端硬盘文件夹。
+
+${missingNames.length > 0 ? `⚠️ *Still pending 尚未提交:*\n${missingNames.map(n => `• ${n}`).join('\n')}` : '✅ All trainees have submitted this week! 本周所有学员已提交！'}
+
+Thank you! 谢谢！🙏`;
+}
+
+function toggleRecording(key) {
+  state.recordings[key] = !state.recordings[key];
+  persistState();
+  renderRecordings();
+  renderDashboard();
+  showToast(state.recordings[key] ? '✅ Recording marked as submitted!' : '↩️ Unmarked.');
+}
+
+// ===================== GOOGLE DRIVE SYNC =====================
+// Pulls live recording status from the "Rising Star Recording Log" Google Sheet
+// (Apps Script web app deployed via doGet). Maps rows back onto trainees + weeks.
+async function syncRecordingsFromDrive() {
+  const indicator = document.getElementById('sync-indicator');
+  try {
+    const res = await fetch(RECORDING_LOG_URL);
+    if (!res.ok) throw new Error('Network response was not ok');
+    const data = await res.json();
+
+    const weekLabelToId = {};
+    WEEKS.forEach(w => { weekLabelToId[w.logLabel] = w.id; });
+
+    data.forEach(row => {
+      const rowTrainee = String(row.Trainee || '').trim();
+      const rowFirstName = rowTrainee.split(' ')[0].toUpperCase();
+      const traineeKey = trainees.find(t => t.toUpperCase().startsWith(rowFirstName));
+      const weekId = weekLabelToId[String(row.Week || '').trim()];
+      if (traineeKey && weekId) {
+        state.recordings[`${weekId}_${traineeKey}`] = String(row.Status || '').includes('✅');
+      }
+    });
+
+    persistState();
+    renderRecordings();
+    renderDashboard();
+
+    if (indicator) {
+      indicator.textContent = `✅ Synced 已同步 · ${formatDateTime(new Date())}`;
+      indicator.classList.add('show');
+      setTimeout(() => indicator.classList.remove('show'), 2500);
+    }
+    showToast('✅ Synced with Google Drive! 已与云端硬盘同步！');
+  } catch (e) {
+    console.error('Sync error:', e);
+    showToast('⚠️ Could not sync — check connection or sheet sharing settings. 同步失败，请检查网络或共享设置。');
+  }
+}
+
+// ─── SALES TRACKER ────────────────────────────────────────────────────────────
+
+async function syncSalesFromDrive() {
+  const indicator = document.getElementById('sales-sync-indicator');
+  if (!SALES_LOG_URL) {
+    showToast('⚠️ SALES_LOG_URL not set yet. Deploy the Apps Script first. 请先部署 Apps Script。');
+    return;
+  }
+  try {
+    if (indicator) indicator.textContent = '⏳ Syncing… 同步中…';
+    const res = await fetch(SALES_LOG_URL);
+    if (!res.ok) throw new Error('Network error');
+    const data = await res.json(); // expected: [{ trainee, visits, confirmedSales, invoices: [] }]
+    data.forEach(row => {
+      const key = Object.keys(SALES_TAB_NAMES).find(k => SALES_TAB_NAMES[k] === row.trainee);
+      if (key && state.sales[key]) {
+        state.sales[key].visits = Number(row.visits) || 0;
+        state.sales[key].confirmedSales = Number(row.confirmedSales) || 0;
+        state.sales[key].invoices = Array.isArray(row.invoices) ? row.invoices : [];
+        state.sales[key].lastSync = new Date().toISOString();
+      }
+    });
+    persistState();
+    renderSalesTracker();
+    if (indicator) indicator.textContent = `✅ Synced · ${formatDateTime(new Date())}`;
+    showToast('✅ Sales data synced! 销售数据已同步！');
+  } catch (e) {
+    console.error('Sales sync error:', e);
+    if (indicator) indicator.textContent = '⚠️ Sync failed';
+    showToast('⚠️ Sales sync failed. Check URL and sheet sharing. 销售同步失败，请检查设置。');
+  }
+}
+
+function renderSalesTracker() {
+  const wrap = document.getElementById('sales-table-wrap');
+  const examWrap = document.getElementById('sales-exam-form-wrap');
+  if (!wrap) return;
+
+  const totalSales = trainees.reduce((s, t) => s + (state.sales[t]?.confirmedSales || 0), 0);
+  const totalVisits = trainees.reduce((s, t) => s + (state.sales[t]?.visits || 0), 0);
+
+  const passedTheory = trainees.filter(t => state.sales[t]?.theoryExam?.result === 'Pass').length;
+  const passedClosing = trainees.filter(t => state.sales[t]?.closingExam?.result === 'Pass').length;
+
+  // Summary mini-stats row
+  wrap.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;">
+      <div style="background:var(--light-blue);border-radius:10px;padding:14px 16px;">
+        <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--navy);">RM ${totalSales.toLocaleString()}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">Total Confirmed Sales 总确认销售额</div>
+      </div>
+      <div style="background:var(--light-green);border-radius:10px;padding:14px 16px;">
+        <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--navy);">${totalVisits}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">Total Customer Visits 总顾客拜访次数</div>
+      </div>
+      <div style="background:var(--light-gold);border-radius:10px;padding:14px 16px;">
+        <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--navy);">${passedTheory}/${trainees.length}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">Theory Exam Passed 理论考试通过</div>
+      </div>
+      <div style="background:var(--light-purple);border-radius:10px;padding:14px 16px;">
+        <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--navy);">${passedClosing}/${trainees.length}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">Closing Exam Passed 结单考试通过</div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="sales-table">
+        <thead><tr>
+          <th>Trainee 学员</th>
+          <th>Visits 拜访次数</th>
+          <th>Confirmed Sales 确认销售额</th>
+          <th>Progress 进度 (/${SALES_TARGET.toLocaleString()})</th>
+          <th>Invoice(s) 发票</th>
+          <th>Theory 理论</th>
+          <th>Closing 结单</th>
+        </tr></thead>
+        <tbody>
+          ${trainees.map(t => {
+            const s = state.sales[t] || createDefaultSalesEntry();
+            const pct = Math.min(100, Math.round((s.confirmedSales / SALES_TARGET) * 100));
+            const warn = pct < 30 && s.confirmedSales > 0;
+            const theory = s.theoryExam?.result;
+            const closing = s.closingExam?.result;
+            const theoryPill = theory === 'Pass' ? '<span class="exam-pill exam-pass">✓ Pass</span>'
+              : theory === 'Fail' ? '<span class="exam-pill exam-fail">✗ Fail</span>'
+              : '<span class="exam-pill exam-pending">—</span>';
+            const closingPill = closing === 'Pass' ? '<span class="exam-pill exam-pass">✓ Pass</span>'
+              : closing === 'Fail' ? '<span class="exam-pill exam-fail">✗ Fail</span>'
+              : '<span class="exam-pill exam-pending">—</span>';
+            return `<tr>
+              <td><strong style="font-size:12px;">${escapeHTML(t)}</strong></td>
+              <td style="text-align:center;font-weight:600;">${s.visits}</td>
+              <td style="font-weight:700;color:var(--navy);">RM ${(s.confirmedSales||0).toLocaleString()}</td>
+              <td>
+                <div class="sales-progress-wrap">
+                  <div class="sales-bar-track"><div class="sales-bar-fill ${warn?'warn':''}" style="width:${pct}%;"></div></div>
+                  <span class="sales-pct">${pct}%</span>
+                </div>
+              </td>
+              <td style="font-size:11px;color:var(--muted);">${s.invoices?.length ? s.invoices.join(', ') : '—'}</td>
+              <td>${theoryPill}</td>
+              <td>${closingPill}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Exam entry forms (view-only for trainee role — they can see the table above but not edit results)
+  if (examWrap) {
+    if (currentRole === 'trainee') { examWrap.innerHTML = ''; return; }
+    examWrap.innerHTML = `
+      <div class="exam-edit-section">
+        <h4>✏️ Enter Exam Results 录入考试成绩</h4>
+        <div class="exam-grid">
+          ${trainees.map(t => {
+            const s = state.sales[t] || createDefaultSalesEntry();
+            const tid = t.replace(/[^a-zA-Z0-9]/g, '_');
+            return `
+              <div class="exam-card">
+                <div class="exam-card-name">${escapeHTML(t)}</div>
+                <div class="exam-row"><label>Theory 理论</label>
+                  <select id="exam-theory-result-${tid}">
+                    <option value="">—</option>
+                    <option value="Pass" ${s.theoryExam?.result==='Pass'?'selected':''}>Pass ✓</option>
+                    <option value="Fail" ${s.theoryExam?.result==='Fail'?'selected':''}>Fail ✗</option>
+                  </select>
+                  <input type="text" id="exam-theory-score-${tid}" placeholder="Score" style="max-width:60px;" value="${escapeHTML(s.theoryExam?.score||'')}">
+                </div>
+                <div class="exam-row"><label>Closing 结单</label>
+                  <select id="exam-closing-result-${tid}">
+                    <option value="">—</option>
+                    <option value="Pass" ${s.closingExam?.result==='Pass'?'selected':''}>Pass ✓</option>
+                    <option value="Fail" ${s.closingExam?.result==='Fail'?'selected':''}>Fail ✗</option>
+                  </select>
+                  <input type="text" id="exam-closing-score-${tid}" placeholder="Score" style="max-width:60px;" value="${escapeHTML(s.closingExam?.score||'')}">
+                </div>
+                <button class="exam-save-btn" onclick="saveExamResult(${JSON.stringify(t)})">Save 保存</button>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function saveExamResult(trainee) {
+  const tid = trainee.replace(/[^a-zA-Z0-9]/g, '_');
+  if (!state.sales[trainee]) state.sales[trainee] = createDefaultSalesEntry();
+  state.sales[trainee].theoryExam = {
+    result: document.getElementById(`exam-theory-result-${tid}`)?.value || '',
+    score: document.getElementById(`exam-theory-score-${tid}`)?.value || '',
+  };
+  state.sales[trainee].closingExam = {
+    result: document.getElementById(`exam-closing-result-${tid}`)?.value || '',
+    score: document.getElementById(`exam-closing-score-${tid}`)?.value || '',
+  };
+  persistState();
+  renderSalesTracker();
+  showToast(`✅ Exam results saved for ${trainee.split(' ')[0]}!`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+function renderReview() {
+  const sel = document.getElementById('review-trainee');
+  sel.innerHTML = trainees.map(t => `<option value="${t}">${t}</option>`).join('');
+
+  const hist = document.getElementById('review-history');
+  if (state.reviews.length === 0) {
+    hist.innerHTML = '<div style="color:var(--muted);font-size:13px;">No reviews logged yet. 暂无检讨记录。</div>';
+    return;
+  }
+  hist.innerHTML = state.reviews.slice().reverse().map(r => `
+    <div class="review-item">
+      <div class="review-item-header">
+        <div class="review-trainee">${escapeHTML(r.trainee)} · ${escapeHTML(r.month)}</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="status-badge ${r.status === 'on-track' ? 's-submitted' : r.status === 'watch' ? 's-pending' : 's-missing'}">${r.status === 'on-track' ? '✅ On Track' : r.status === 'watch' ? '⚠️ Watch' : '🔴 At Risk'}</span>
+          <span class="review-date">${r.at}</span>
+        </div>
+      </div>
+      <div class="review-notes">💰 Sales: RM${escapeHTML(r.sales)} &nbsp;·&nbsp; 📅 Sessions: ${escapeHTML(r.sessions)}<br>📝 ${escapeHTML(r.notes)}</div>
+    </div>
+  `).join('');
+}
+
+function saveReview() {
+  const r = {
+    trainee: document.getElementById('review-trainee').value,
+    month: document.getElementById('review-month').value,
+    sales: document.getElementById('review-sales').value,
+    sessions: document.getElementById('review-sessions').value,
+    notes: document.getElementById('review-notes').value,
+    status: document.getElementById('review-status').value,
+    by: currentRole,
+    at: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+  };
+  if (!r.month || !r.notes) { showToast('⚠️ Please fill in Month and Notes.'); return; }
+  state.reviews.push(r);
+  persistState();
+  document.getElementById('review-month').value = '';
+  document.getElementById('review-sales').value = '';
+  document.getElementById('review-sessions').value = '';
+  document.getElementById('review-notes').value = '';
+  renderReview();
+  renderDashboard();
+  showToast('✅ Review saved! 检讨已保存！');
+}
+
+function renderReminders() {
+  document.getElementById('email-lpo').value = state.emails.lpo;
+  document.getElementById('email-tc').value = state.emails.tc;
+
+  const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const allRec = WEEKS.flatMap(w => trainees.map(t => `${w.id}_${t}`));
+  const submitted = allRec.filter(k => state.recordings[k]).length;
+  const missing = allRec.length - submitted;
+
+  document.getElementById('wa-weekly-msg').textContent =
+`📊 *Rising Star — Weekly Summary Report*
+新星计划 — 每周摘要报告
+
+Date: ${today}
+Batch: Jun 2026 · ${trainees.length} Trainees
+
+📹 Recording Submissions 录音提交:
+• Submitted 已提交: ${submitted}
+• Missing 未提交: ${missing}
+
+✅ Program Checklist Progress 计划清单进度:
+${CHECKLIST.map(c => `• ${c.seq}. ${c.title}: ${state.checklist[c.id]?.done ? '✅ Done' : '⏳ Pending'}`).join('\n')}
+
+📚 Training Content Update Progress 培训内容更新进度:
+${(() => { let t=0,d=0; MODULES.forEach((m,mi)=>{t+=m.tasks.length;d+=state.content[mi].tasks.filter(Boolean).length;}); return `${d}/${t} tasks done`; })()}
+
+Please review the Command Center for details.
+请查看中央控制台了解详情。`;
+}
+
+function saveEmail(role) {
+  state.emails[role] = document.getElementById(`email-${role}`).value;
+  persistState();
+  showToast(`✅ Email saved for ${ROLE_LABELS[role]}!`);
+}
+
+function copyWA(id) {
+  const text = document.getElementById(id).textContent;
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 Copied to clipboard! 已复制！'));
+    return;
+  }
+  const area = document.createElement('textarea');
+  area.value = text;
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand('copy');
+  area.remove();
+  showToast('📋 Copied to clipboard! 已复制！');
+}
+function getCurrentWeek() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const active = WEEKS.find(week => today >= new Date(`${week.start}T00:00:00`) && today <= new Date(`${week.end}T23:59:59`));
+  if (active) return active;
+  const upcoming = WEEKS.find(week => today < new Date(`${week.start}T00:00:00`));
+  return upcoming || WEEKS[WEEKS.length - 1];
+}
+function formatDateTime(date) {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(date);
+}
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
+}
+function exportBackup() {
+  const payload = {
+    app: 'Rising Star Command Center',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `rising-star-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Backup downloaded! 备份已下载！');
+}
+function importBackup(event) {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const imported = parsed.state || parsed;
+      if (!imported || typeof imported !== 'object' || !Array.isArray(imported.content)) {
+        throw new Error('Invalid backup structure');
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+      loadState();
+      initApp();
+      persistState();
+      showToast('✅ Backup restored! 备份已恢复！');
+    } catch (error) {
+      showToast('⚠️ Invalid backup file. 备份文件无效。');
+    }
+  };
+  reader.readAsText(file);
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+function saveIndicator(which) {
+  const id = which === 'content' ? 'save-indicator-content' : 'save-indicator';
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1500);
+}
+document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+loadState();
+</script>
+</body>
+</html>
