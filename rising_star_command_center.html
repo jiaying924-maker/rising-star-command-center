@@ -288,7 +288,7 @@
       <label>Select Your Role 选择角色</label>
       <select id="role-select">
         <option value="">— Choose role —</option>
-        <option value="lpo">LPO (Lead People Officer)</option>
+        <option value="lpo">CVLPO (Lead People Officer)</option>
         <option value="tc">Training Coordinator 培训协调员</option>
         <option value="am">Area Manager 区域经理</option>
         <option value="trainee">Trainee 学员</option>
@@ -478,7 +478,7 @@
         <div class="email-box">
           <div class="email-header">📧 Reminder Recipients 提醒接收人</div>
           <div class="form-row" style="margin-bottom:10px;">
-            <label>LPO Email</label>
+            <label>CVLPO Email</label>
             <div class="email-input-row"><input type="text" id="email-lpo" placeholder="lpo@ur.com" /><button class="email-save-btn" onclick="saveEmail('lpo')">Save 保存</button></div>
           </div>
           <div class="form-row">
@@ -503,8 +503,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const PASSWORDS = { lpo: 'lpo2026', tc: 'tc2026', am: 'am2026', trainee: 'star2026' };
-const ROLE_LABELS = { lpo: 'LPO', tc: 'Training Coordinator', am: 'Area Manager', trainee: 'Trainee' };
+const PASSWORDS = { lpo: 'CVL', tc: 'tc2026', am: 'am2026', trainee: 'star2026' };
+const ROLE_LABELS = { lpo: 'CVLPO', tc: 'Training Coordinator', am: 'Area Manager', trainee: 'Trainee' };
 const ROLE_BADGE = { lpo: 'badge-lpo', tc: 'badge-tc', am: 'badge-am', trainee: 'badge-trainee' };
 let currentRole = '';
 
@@ -547,7 +547,7 @@ const CHECKLIST = [
   { id: 'c4', seq: 4, title: 'Exam Paper Creation', cn: '创建考题', desc: 'Prepare Theory and Closing exam papers — should align with updated training content.', role: 'tc', roleLabel: 'TC', editable: null, link: 'content' },
   { id: 'c5', seq: 5, title: 'Exam Timetable Arrangement', cn: '安排考试时间表', desc: 'Schedule Theory + Closing exam dates and notify all trainees.', role: 'tc', roleLabel: 'TC', editable: 'date' },
   { id: 'c6', seq: 6, title: 'Exam Result Release', cn: '发布考试成绩', desc: 'Release results to trainees. Arrange retake (2 weeks later) for those who failed.', role: 'tc', roleLabel: 'TC', editable: null },
-  { id: 'c7', seq: 7, title: 'Trainee Monthly Review', cn: '学员月度检讨', desc: 'Conduct monthly check-in for all trainees. Log progress in Trainee Review tab.', role: 'all', roleLabel: 'LPO + TC', editable: null, link: 'review' },
+  { id: 'c7', seq: 7, title: 'Trainee Monthly Review', cn: '学员月度检讨', desc: 'Conduct monthly check-in for all trainees. Log progress in Trainee Review tab.', role: 'all', roleLabel: 'CVLPO + TC', editable: null, link: 'review' },
 ];
 
 const MODULES = [
