@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -855,11 +855,9 @@ function renderDashboard() {
     return isUrgent && !allDone;
   }).length;
 
-  const allRecordings = WEEKS.flatMap(w => trainees.map(t => `${w.id}_${t}`));
-  const submitted = allRecordings.filter(k => state.recordings[k]).length;
-  const missing = allRecordings.length - submitted;
-  const thisWeek = getCurrentWeek();
-  const missingThisWeek = trainees.filter(t => !state.recordings[`${thisWeek.id}_${t}`]);
+  const submitted = trainees.filter(t => (state.recordings[t]?.count || 0) > 0).length;
+  const missing = trainees.length - submitted;
+  const missingThisWeek = trainees.filter(t => !(state.recordings[t]?.count > 0));
 
   const nextTrainingIdx = getNextTrainingIndex();
   const nextTrainingSub = document.getElementById('next-training-sub');
@@ -1220,60 +1218,57 @@ function resetContent() {
 function renderRecordings() {
   const container = document.getElementById('recording-weeks');
   container.innerHTML = '';
-  WEEKS.forEach(week => {
-    const submitted = trainees.filter(t => state.recordings[`${week.id}_${t}`]);
-    const missing = trainees.filter(t => !state.recordings[`${week.id}_${t}`]);
-    const div = document.createElement('div');
-    div.className = 'recording-week';
-    div.innerHTML = `
-      <div class="week-header">
-        <span class="week-title">🗓 ${week.label}</span>
-        <span class="week-summary">${submitted.length}/${trainees.length} submitted · ${missing.length} missing</span>
-      </div>
-      <div class="week-body table-scroll">
-        <table class="trainee-table">
-          <thead><tr><th>Trainee 学员</th><th>Status 状态</th>${!['am','trainee'].includes(currentRole) ? '<th>Action 操作</th>' : ''}</tr></thead>
-          <tbody>
-            ${trainees.map(t => {
-              const key = `${week.id}_${t}`;
-              const done = state.recordings[key];
-              return `<tr>
-                <td><strong>${t}</strong></td>
-                <td><span class="status-badge ${done ? 's-submitted' : 's-missing'}">${done ? '✅ Submitted 已提交' : '❌ Missing 未提交'}</span></td>
-                ${!['am','trainee'].includes(currentRole) ? `<td><button onclick="toggleRecording('${key}')" style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;background:${done ? '#fcecea' : '#e8f8ef'};color:${done ? 'var(--red)' : 'var(--green)'};">${done ? 'Unmark' : 'Mark Submitted'}</button></td>` : ''}
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-    container.appendChild(div);
-  });
 
-  const thisWeek = getCurrentWeek();
-  const missingNames = trainees.filter(t => !state.recordings[`${thisWeek.id}_${t}`]);
+  const submittedCount = trainees.filter(t => (state.recordings[t]?.count || 0) > 0).length;
+  const missingNames   = trainees.filter(t => !(state.recordings[t]?.count > 0));
+
+  const div = document.createElement('div');
+  div.className = 'recording-week';
+  div.innerHTML = `
+    <div class="week-header">
+      <span class="week-title">🎙 Recording Submissions 录音提交</span>
+      <span class="week-summary">${submittedCount}/${trainees.length} submitted · ${missingNames.length} missing</span>
+    </div>
+    <div class="week-body table-scroll">
+      <table class="trainee-table">
+        <thead><tr>
+          <th>Trainee 学员</th>
+          <th>Status 状态</th>
+          <th>Count 数量</th>
+          <th>Files 文件</th>
+        </tr></thead>
+        <tbody>
+          ${trainees.map(t => {
+            const rec   = state.recordings[t] || {};
+            const count = rec.count || 0;
+            const files = rec.files || '-';
+            const done  = count > 0;
+            return `<tr>
+              <td><strong>${t}</strong></td>
+              <td><span class="status-badge ${done ? 's-submitted' : 's-missing'}">${done ? '✅ Submitted 已提交' : '❌ Missing 未提交'}</span></td>
+              <td style="text-align:center;font-weight:700;color:${done ? 'var(--green)' : 'var(--muted)'};">${count}</td>
+              <td style="font-size:11px;color:var(--muted);max-width:260px;word-break:break-word;">${files}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+  container.appendChild(div);
+
   const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   document.getElementById('wa-recording-msg').textContent =
-`📋 *Rising Star — Weekly Recording Reminder*
-新星计划 — 每周录音提醒
+`📋 *Rising Star — Recording Submission Status*
+新星计划 — 录音提交状态
 
-Week: ${thisWeek.label}
 Date: ${today}
 
-Please submit your session recording and visit log to the Drive folder by end of day.
-请在今天下班前将您的会面录音及拜访记录上传至指定云端硬盘文件夹。
+Please upload your session recording to your Google Drive folder.
+请将会面录音上传至您的个人云端硬盘文件夹。
 
-${missingNames.length > 0 ? `⚠️ *Still pending 尚未提交:*\n${missingNames.map(n => `• ${n}`).join('\n')}` : '✅ All trainees have submitted this week! 本周所有学员已提交！'}
+${missingNames.length > 0 ? `⚠️ *Still pending 尚未提交:*\n${missingNames.map(n => `• ${n}`).join('\n')}` : '✅ All trainees have submitted! 所有学员已提交！'}
 
 Thank you! 谢谢！🙏`;
-}
-
-function toggleRecording(key) {
-  state.recordings[key] = !state.recordings[key];
-  persistState();
-  renderRecordings();
-  renderDashboard();
-  showToast(state.recordings[key] ? '✅ Recording marked as submitted!' : '↩️ Unmarked.');
 }
 
 // ===================== GOOGLE DRIVE SYNC =====================
@@ -1286,16 +1281,20 @@ async function syncRecordingsFromDrive() {
     if (!res.ok) throw new Error('Network response was not ok');
     const data = await res.json();
 
-    const weekLabelToId = {};
-    WEEKS.forEach(w => { weekLabelToId[w.logLabel] = w.id; });
-
+    // data = [{ Trainee, Status, Count, Files }, ...]
     data.forEach(row => {
-      const rowTrainee = String(row.Trainee || '').trim();
-      const rowFirstName = rowTrainee.split(' ')[0].toUpperCase();
-      const traineeKey = trainees.find(t => t.toUpperCase().startsWith(rowFirstName));
-      const weekId = weekLabelToId[String(row.Week || '').trim()];
-      if (traineeKey && weekId) {
-        state.recordings[`${weekId}_${traineeKey}`] = String(row.Status || '').includes('✅');
+      const rowTrainee = String(row.Trainee || '').trim().toUpperCase();
+      // Match against trainees array (case-insensitive, partial first-word match)
+      const traineeKey = trainees.find(t => {
+        const tUp = t.toUpperCase();
+        return tUp === rowTrainee || tUp.startsWith(rowTrainee.split(' ')[0]);
+      });
+      if (traineeKey) {
+        state.recordings[traineeKey] = {
+          count:  parseInt(row.Count) || 0,
+          status: String(row.Status || ''),
+          files:  String(row.Files  || '-')
+        };
       }
     });
 
@@ -1658,3 +1657,4 @@ loadState();
 </script>
 </body>
 </html>
+
